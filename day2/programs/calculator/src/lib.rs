@@ -12,6 +12,9 @@ pub enum CalculatorError {
 
     #[msg("Invalid order for subtraction")]
     InvalidOrderForSubtraction,
+
+    #[msg("Invalid order for log10")]
+    InvalidOrderForLog,
 }
 
 #[program]
@@ -73,6 +76,36 @@ pub mod calculator {
             operation: "div".to_string(),
             operand_a: a,
             operand_b: b,
+            result,
+        });
+        Ok(())
+    }
+
+    pub fn sqrt(_ctx: Context<Initialize>, a: u64) -> Result<()> {
+        msg!("You sent {}", a);
+        let mut result = 0;
+        if a != 0 {
+            result = (a as f64).sqrt() as u64;
+        }
+        emit!(CalculationResult {
+            operation: "sqrt".to_string(),
+            operand_a: a,
+            operand_b: 0,
+            result,
+        });
+        Ok(())
+    }
+
+    pub fn log10(_ctx: Context<Initialize>, a: u64) -> Result<()> {
+        msg!("You sent {}", a);
+        if a == 0 {
+            return Err(CalculatorError::InvalidOrderForLog.into());
+        }
+        let result = (a as f64).log10() as u64;
+        emit!(CalculationResult {
+            operation: "log10".to_string(),
+            operand_a: a,
+            operand_b: 0,
             result,
         });
         Ok(())

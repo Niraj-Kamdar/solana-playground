@@ -227,4 +227,80 @@ describe("calculator", () => {
       assert(error.error.errorMessage === "Division by zero is not allowed");
     }
   });
+
+  it("Can sqrt!", async () => {
+    // Add your test here.
+    const a = new anchor.BN(16);
+    const tx = await program.methods.sqrt(a).rpc({ commitment: "confirmed" });
+    console.log("Your transaction signature", tx);
+
+    const txDetails = await program.provider.connection.getTransaction(tx, {
+      maxSupportedTransactionVersion: 0,
+      commitment: "confirmed",
+    });
+
+    // Add null check
+    if (txDetails && txDetails.meta) {
+      for (const log of txDetails.meta.logMessages) {
+        if (log.includes("Program data:")) {
+          console.log(log);
+          // Extract the base64 data after "Program data: "
+          const base64Data = log.split("Program data: ")[1];
+          const eventData = program.coder.events.decode(base64Data);
+          if (eventData) {
+            assert(eventData.name === "calculationResult");
+            assert(
+              eventData.data.result.eq(new anchor.BN(Math.sqrt(a.toNumber())))
+            );
+            console.log("Decoded event:", {
+              operation: eventData.data.operation,
+              operandA: eventData.data.operandA.toString(),
+              operandB: eventData.data.operandB.toString(),
+              result: eventData.data.result.toString(),
+            });
+          }
+        }
+      }
+    } else {
+      console.log("Transaction details not available yet");
+    }
+  });
+
+  it("Can log10!", async () => {
+    // Add your test here.
+    const a = new anchor.BN(10);
+    const tx = await program.methods.log10(a).rpc({ commitment: "confirmed" });
+    console.log("Your transaction signature", tx);
+
+    const txDetails = await program.provider.connection.getTransaction(tx, {
+      maxSupportedTransactionVersion: 0,
+      commitment: "confirmed",
+    });
+
+    // Add null check
+    if (txDetails && txDetails.meta) {
+      for (const log of txDetails.meta.logMessages) {
+        if (log.includes("Program data:")) {
+          console.log(log);
+          // Extract the base64 data after "Program data: "
+          const base64Data = log.split("Program data: ")[1];
+          const eventData = program.coder.events.decode(base64Data);
+          if (eventData) {
+            console.log("Decoded event:", {
+              operation: eventData.data.operation,
+              operandA: eventData.data.operandA.toString(),
+              operandB: eventData.data.operandB.toString(),
+              result: eventData.data.result.toString(),
+            });
+            assert(eventData.name === "calculationResult");
+            assert(
+              eventData.data.result.eq(new anchor.BN(Math.log10(a.toNumber())))
+            );
+          }
+        }
+      }
+    } else {
+      console.log("Transaction details not available yet");
+    }
+  });
 });
